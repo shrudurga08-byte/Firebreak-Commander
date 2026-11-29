@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0085: Firebreak Commander</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: HERO WELCOME DASHBOARD                                    -->
+    <!-- =================================================================== -->
+    <section id="welcome-screen" class="full-screen-overlay">
+      <canvas id="welcome-bg-canvas"></canvas>
+      <div class="welcome-vignette"></div>
+
+      <div class="welcome-content glass-panel">
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="#f97316">
+            <path d="M12 2C9 6 6 9 6 14a6 6 0 0012 0c0-5-3-8-6-12zm0 16a3 3 0 01-3-3c0-2 1.5-3.5 3-5.5 1.5 2 3 3.5 3 5.5a3 3 0 01-3 3z"/>
+          </svg>
+          <span>EMERGENCY GIS WILDFIRE COMMAND // NODE G0085</span>
+        </div>
+
+        <p class="welcome-kicker">WELCOME TO</p>
+        <h1 class="hero-title">FIREBREAK COMMANDER</h1>
+        <p class="hero-subtitle">
+          Tactical Wildfire Containment, Seasonal Terrain Defense &amp; Civilian Helipad Extraction Simulator
+        </p>
+
+        <div class="hero-feature-pills">
+          <span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fbbf24" stroke-width="2">
+              <rect x="3" y="8" width="12" height="7" rx="1"/><path d="M15 10h4l2 5h-6z"/>
+            </svg>
+            Trench Engineering
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#22d3ee" stroke-width="2">
+              <path d="M4 18L10 12L14 15L20 7"/>
+            </svg>
+            Evac Corridor Routing
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#34d399" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+            </svg>
+            3 Seasonal Sectors
+          </span>
+        </div>
+
+        <button id="btn-enter-command" class="btn-primary hero-cta">
+          <span>ENTER TACTICAL MAP</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: INTERACTIVE LEVEL MAP & SEASONAL LOGIN HUB                -->
+    <!-- =================================================================== -->
+    <section id="mission-hub-screen" class="full-screen-overlay hidden">
+      <div class="hub-container glass-panel">
+        <div class="hub-topbar">
+          <div>
+            <span class="modal-header-tag">SATELLITE RECON // MISSION &amp; SECTOR DISPATCH</span>
+            <h2>SELECT OPERATION ZONE &amp; SEASON</h2>
+          </div>
+          <div class="hub-top-actions">
+            <button type="button" id="btn-hub-briefing" class="btn-secondary">
+              ? TACTICAL BRIEFING
+            </button>
+            <button type="button" id="btn-hub-exit" class="btn-danger-outline">
+              ✕ EXIT
+            </button>
+          </div>
+        </div>
+
+        <div class="hub-grid">
+          <!-- LEFT: INTERACTIVE TOPOGRAPHICAL LEVEL MAP -->
+          <div class="map-selector-box">
+            <div class="map-box-label">
+              <span>OPERATION SECTOR MAP (CLICK NODE TO SELECT LEVEL)</span>
+              <span class="mono cyan-text" id="selected-level-badge">SELECTED: LVL 01</span>
+            </div>
+
+            <div class="tactical-map-board">
+              <!-- Procedural SVG Contour & Route Map -->
+              <svg class="map-svg-bg" viewBox="0 0 500 280" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="smallGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+                    <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="500" height="280" fill="url(#smallGrid)" />
+                <!-- Topographical Valley Rings -->
+                <ellipse cx="145" cy="155" rx="115" ry="78" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.5"/>
+                <ellipse cx="145" cy="155" rx="75" ry="48" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5"/>
+                <ellipse cx="365" cy="115" rx="110" ry="82" fill="none" stroke="rgba(249,115,22,0.18)" stroke-width="1.5"/>
+                <ellipse cx="365" cy="115" rx="68" ry="46" fill="none" stroke="rgba(249,115,22,0.25)" stroke-width="1.5"/>
+                <!-- Tactical Flight Path connecting Level 1 -> Level 2 -->
+                <path d="M 145 155 Q 255 95 365 115" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="6 5"/>
+              </svg>
+
+              <!-- LEVEL 1 MAP PIN -->
+              <button type="button" class="map-node active" id="node-lvl-1" data-level="1" style="left: 29%; top: 55%;">
+                <span class="node-pulse"></span>
+                <div class="node-pin">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/>
+                  </svg>
+                </div>
+                <div class="node-card">
+                  <strong>LVL 01: VALLEY CONTAINMENT</strong>
+                  <small>⏱ 05:00 • Steady Wind • 2 Cabins</small>
+                </div>
+              </button>
+
+              <!-- LEVEL 2 MAP PIN -->
+              <button type="button" class="map-node" id="node-lvl-2" data-level="2" style="left: 73%; top: 41%;">
+                <span class="node-pulse hazard-pulse"></span>
+                <div class="node-pin hazard-pin">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                  </svg>
+                </div>
+                <div class="node-card">
+                  <strong>LVL 02: LIGHTNING RIDGE</strong>
+                  <small>⏱ 04:00 • Dry Lightning • 3 Cabins</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT: COMMANDER LOGIN & SEASONAL DIVISION SELECTOR -->
+          <form id="login-form" class="dispatch-form">
+            <div class="form-group">
+              <label for="commander-name">COMMANDER CALLSIGN</label>
+              <input
+                type="text"
+                id="commander-name"
+                placeholder="e.g. VANGUARD-01"
+                maxlength="18"
+                required
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>SELECT SEASON &amp; SECTOR DIVISION</label>
+              <div class="season-cards">
+                <label class="season-card active" data-sector="Alpine Ridge">
+                  <input type="radio" name="sector" value="Alpine Ridge" checked />
+                  <div class="season-icon winter-icon">❄️</div>
+                  <div class="season-info">
+                    <strong>Alpine Ridge</strong>
+                    <small>Winter Snow &amp; Pine Peaks</small>
+                  </div>
+                </label>
+
+                <label class="season-card" data-sector="Redwood Basin">
+                  <input type="radio" name="sector" value="Redwood Basin" />
+                  <div class="season-icon spring-icon">🌲</div>
+                  <div class="season-info">
+                    <strong>Redwood Basin</strong>
+                    <small>Spring Meadow &amp; Wildlife</small>
+                  </div>
+                </label>
+
+                <label class="season-card" data-sector="Canyon Watch">
+                  <input type="radio" name="sector" value="Canyon Watch" />
+                  <div class="season-icon summer-icon">🏜️</div>
+                  <div class="season-info">
+                    <strong>Canyon Watch</strong>
+                    <small>Summer Desert &amp; Red Mesas</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary launch-btn">
+              DEPLOY TO COMMAND CENTER →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: ACTIVE GAMEPLAY HUD & CANVAS                              -->
+    <!-- =================================================================== -->
+    <header id="tactical-hud" class="glass-panel">
+      <div class="hud-group hud-identity">
+        <div class="status-dot pulse-amber"></div>
+        <div>
+          <span class="hud-label">G0085 // TACTICAL GIS</span>
+          <div class="hud-value-row">
+            <strong id="hud-callsign">UNASSIGNED</strong>
+            <span class="badge-sector" id="hud-sector">❄️ ALPINE RIDGE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-card">
+          <span class="hud-label">OPERATION</span>
+          <strong id="hud-level" class="hud-val">LVL 01</strong>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">TIMER</span>
+          <strong id="hud-timer" class="hud-val mono">05:00</strong>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">ACTION PTS</span>
+          <strong id="hud-budget" class="hud-val cyan-text mono">280 AP</strong>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">EVACUATED</span>
+          <strong id="hud-civilians" class="hud-val emerald-text mono">0/2</strong>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">FOREST INTACT</span>
+          <strong id="hud-containment" class="hud-val amber-text mono">100%</strong>
+        </div>
+        <div class="metric-card wind-card">
+          <span class="hud-label">WIND VECTOR</span>
+          <div class="wind-readout">
+            <svg id="wind-arrow" viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 2L19 21L12 17L5 21L12 2Z" fill="#38bdf8" />
+            </svg>
+            <strong id="hud-wind-text" class="hud-val mono">E 16KT</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-pause" class="icon-btn" title="Pause / Resume">❚❚</button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level">↻</button>
+        <button id="btn-help" class="icon-btn accent-cyan" title="Tactical Briefing">?</button>
+        <button id="btn-back-login" class="nav-pill-btn" title="Return to Mission Map & Login">
+          ← BACK
+        </button>
+        <button id="btn-exit-game" class="nav-pill-btn danger-pill" title="Exit Session">
+          ✕ EXIT
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN TACTICAL VIEWPORT -->
+    <main id="viewport-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- LEVEL 1 TACTICAL HINT BANNER -->
+      <div id="tactical-hint-bar" class="glass-panel hidden">
+        <span class="hint-tag">ADVISORY</span>
+        <p id="tactical-hint-text">Select Bulldozer [1] and drag a vertical firebreak line west of the cabins to block the Eastward wildfire.</p>
+      </div>
+
+      <!-- COMPETING HAZARD ALERT (LEVEL 2) -->
+      <div id="hazard-alert" class="hazard-banner hidden">
+        <span class="hazard-icon">⚡</span>
+        <span id="hazard-alert-text">DRY LIGHTNING STRIKE DETECTED — SECONDARY IGNITION!</span>
+      </div>
+
+      <!-- BOTTOM FLOATING COMMAND TOOLBAR -->
+      <div id="command-toolbar" class="glass-panel">
+        <button id="tool-firebreak" class="tool-btn active" data-tool="firebreak">
+          <span class="tool-key">1</span>
+          <div class="tool-icon-box firebreak-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fbbf24" stroke-width="2">
+              <rect x="3" y="8" width="11" height="7" rx="1.5" fill="#92400e"/>
+              <path d="M14 10h3l2 5h-5z" fill="#d97706"/>
+              <path d="M19 9c2 0 2 7 0 7" stroke="#fde68a" stroke-width="2.2"/>
+              <rect x="2" y="15" width="14" height="3" rx="1.5" fill="#451a03"/>
+            </svg>
+          </div>
+          <div class="tool-meta">
+            <strong>BULLDOZER FIREBREAK</strong>
+            <small>10 AP / tile • Clears fuel &amp; stops fire</small>
+          </div>
+        </button>
+
+        <button id="tool-evac" class="tool-btn" data-tool="evac">
+          <span class="tool-key">2</span>
+          <div class="tool-icon-box evac-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#67e8f9" stroke-width="2">
+              <path d="M4 18L10 12L14 15L20 7" stroke-dasharray="3 2"/>
+              <circle cx="4" cy="18" r="2.2" fill="#facc15" stroke="none"/>
+              <circle cx="20" cy="7" r="2.5" fill="#10b981" stroke="none"/>
+            </svg>
+          </div>
+          <div class="tool-meta">
+            <strong>EVACUATION CORRIDOR</strong>
+            <small>8 AP / tile • Link Cabins → Helipad</small>
+          </div>
+        </button>
+
+        <div class="toolbar-legend">
+          <span>
+            <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 2L2 7h2v7h8V7h2L8 2z" fill="#facc15"/></svg>
+            Cabin
+          </span>
+          <span>
+            <svg viewBox="0 0 16 16" width="13" height="13"><rect x="2" y="2" width="12" height="12" rx="2" fill="#10b981"/><text x="8" y="11.5" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">H</text></svg>
+            Helipad
+          </span>
+          <span>
+            <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 1C6 4 4 6 4 9a4 4 0 008 0c0-3-2-5-4-8z" fill="#f97316"/></svg>
+            Wildfire
+          </span>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: TACTICAL BRIEFING                                            -->
+    <!-- =================================================================== -->
+    <section id="briefing-modal" class="modal-backdrop hidden">
+      <div class="modal-card glass-panel briefing-card">
+        <div class="modal-top-row">
+          <span class="modal-header-tag">FIELD MANUAL // OPERATIONS BRIEFING</span>
+          <button id="btn-close-briefing" class="icon-btn">✕</button>
+        </div>
+        <h2>TACTICAL OPERATIONS BRIEFING</h2>
+        <p class="briefing-lead">
+          Containment requires cutting off fuel ahead of the wind-driven fire front while establishing secure extraction corridors for trapped civilians.
+        </p>
+
+        <div class="briefing-grid">
+          <div class="briefing-item">
+            <div class="briefing-icon swatch-firebreak"></div>
+            <div>
+              <h4>1. Bulldozer Firebreaks (10 AP)</h4>
+              <p>Click and drag across forest tiles to clear brush down to bare earth. Completed trenches halt standard wildfire spread.</p>
+            </div>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon swatch-evac"></div>
+            <div>
+              <h4>2. Evacuation Routes (8 AP)</h4>
+              <p>Click and drag to lay cyan extraction markers connecting <strong>Civilian Cabins</strong> to the green <strong>Helipad</strong>. Civilians dispatch automatically once linked.</p>
+            </div>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon swatch-wind"></div>
+            <div>
+              <h4>3. Seasonal Sectors &amp; Hazards</h4>
+              <p>Each sector has a unique season and wildlife landmarks. In <strong>Level 02</strong>, dry lightning sparks spot fires behind your lines!</p>
+            </div>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon swatch-goal"></div>
+            <div>
+              <h4>4. Instant Containment Victory</h4>
+              <p>Evacuate all civilians and seal off the fire front with firebreaks (or hold until the timer ends) with at least <strong>45% forest intact</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-acknowledge-briefing" class="btn-primary">ACKNOWLEDGE &amp; CONTINUE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: WIN / LOSE ENDGAME REPORT                                    -->
+    <!-- =================================================================== -->
+    <section id="endgame-modal" class="modal-backdrop hidden">
+      <div class="modal-card glass-panel endgame-card">
+        <span id="endgame-tag" class="modal-header-tag">MISSION REPORT</span>
+        <h2 id="endgame-title">CONTAINMENT ACHIEVED</h2>
+        <p id="endgame-reason" class="subtitle">All sector civilians extracted and fire perimeter stabilized.</p>
+
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span>FOREST INTACT</span>
+            <strong id="stat-forest">78%</strong>
+          </div>
+          <div class="stat-box">
+            <span>CIVILIANS SAVED</span>
+            <strong id="stat-civilians">2 / 2</strong>
+          </div>
+          <div class="stat-box">
+            <span>COMMAND SCORE</span>
+            <strong id="stat-score">1,450</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer endgame-actions">
+          <button id="btn-endgame-back" class="btn-secondary">← LEVEL MAP</button>
+          <button id="btn-endgame-restart" class="btn-secondary">↻ RESTART</button>
+          <button id="btn-next-level" class="btn-primary">DEPLOY TO LEVEL 02 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: EXIT CONFIRMATION (YES / NO)                                 -->
+    <!-- =================================================================== -->
+    <section id="exit-confirm-modal" class="modal-backdrop hidden">
+      <div class="modal-card glass-panel exit-card">
+        <span class="modal-header-tag">SYSTEM OVERRIDE // TERMINATE SESSION</span>
+        <h2>EXIT COMMAND TERMINAL?</h2>
+        <p class="subtitle">Current mission progress will be aborted. Do you want to exit to the main dashboard?</p>
+
+        <div class="modal-footer exit-actions">
+          <button type="button" id="btn-exit-no" class="btn-secondary">NO, STAY IN COMMAND</button>
+          <button type="button" id="btn-exit-yes" class="btn-danger">YES, EXIT GAME</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
