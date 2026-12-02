@@ -1,0 +1,167 @@
+:root {
+  --bg-slate: #0f172a;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --border-glow: rgba(56, 189, 248, 0.42);
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-fire: #f97316;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-slate);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+
+#app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  padding: 10px 14px;
+  gap: 10px;
+  background: #090e1a;
+}
+
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(2, 6, 23, 0.65);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ========================================================================= */
+/* SCREEN 1: HERO WELCOME DASHBOARD                                          */
+/* ========================================================================= */
+.full-screen-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+  background: #060b16;
+}
+
+#welcome-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.welcome-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(9, 14, 26, 0.35) 0%, rgba(4, 7, 15, 0.92) 85%);
+  z-index: 1;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  width: 100%;
+  padding: 36px 40px;
+  text-align: center;
+  border-color: rgba(249, 115, 22, 0.45);
+  box-shadow: 0 0 60px rgba(249, 115, 22, 0.18);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fdba74;
+  margin-bottom: 14px;
+}
+
+.welcome-kicker {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.hero-title {
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #ffffff 25%, #fed7aa 70%, #f97316 100%);
+  -webkit-background-clip: text; 
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+
+.hero-subtitle {
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.hero-feature-pills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.hero-feature-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px !important;
+  font-size: 0.92rem !important;
+}
+
