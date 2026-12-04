@@ -2,425 +2,711 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>G0085: Firebreak Commander</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <div id="app-shell">
-    <!-- =================================================================== -->
-    <!-- SCREEN 1: HERO WELCOME DASHBOARD                                    -->
-    <!-- =================================================================== -->
-    <section id="welcome-screen" class="full-screen-overlay">
-      <canvas id="welcome-bg-canvas"></canvas>
-      <div class="welcome-vignette"></div>
+<body class="relative w-screen h-screen m-0 p-0 overflow-hidden bg-[#090d12]">
 
-      <div class="welcome-content glass-panel">
-        <div class="hero-badge">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="#f97316">
-            <path d="M12 2C9 6 6 9 6 14a6 6 0 0012 0c0-5-3-8-6-12zm0 16a3 3 0 01-3-3c0-2 1.5-3.5 3-5.5 1.5 2 3 3.5 3 5.5a3 3 0 01-3 3z"/>
-          </svg>
-          <span>EMERGENCY GIS WILDFIRE COMMAND // NODE G0085</span>
+  <!-- Full-Bleed Animated 2D Strategy Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== 1. USFS TACTICAL COMMAND LOGIN GATE ==================== -->
+  <div id="loginGateOverlay" class="fixed inset-0 z-50 w-screen h-screen m-0 p-3 sm:p-5 flex items-center justify-center bg-slate-950/65 backdrop-blur-[3px] overflow-y-auto">
+    <div class="max-w-4xl w-full tactical-panel rounded-3xl p-5 sm:p-8 border border-slate-700/80 relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- Ambient Decorative Glows -->
+      <div class="absolute -top-28 -right-28 w-64 h-64 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-28 -left-28 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Left Column: Cartoon Boy Firebreak Commander Showcase -->
+      <div class="lg:col-span-5 flex flex-col items-center text-center bg-gradient-to-b from-slate-900/90 to-slate-950/90 rounded-2xl p-5 border border-slate-800/90 relative">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 font-mono-tech text-[10px] font-bold tracking-widest uppercase mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>USFS SECTOR 04 • READY</span>
         </div>
 
-        <p class="welcome-kicker">WELCOME TO</p>
-        <h1 class="hero-title">FIREBREAK COMMANDER</h1>
-        <p class="hero-subtitle">
-          Tactical Wildfire Containment, Seasonal Terrain Defense &amp; Civilian Helipad Extraction Simulator
+        <!-- Custom Cartoon Boy Commander SVG Container -->
+        <div id="loginHeroAvatar" class="w-40 h-44 sm:w-44 sm:h-48 commander-float flex items-center justify-center"></div>
+
+        <h2 class="text-lg font-black text-white mt-2 tracking-tight">COMMANDER LEO VANCE</h2>
+        <p class="text-xs text-orange-400 font-mono-tech font-bold">LEAD WILDFIRE TACTICIAN</p>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          "Sign in with your Commander Callsign or launch a Demo Briefing to deploy firebreaks, evacuation convoys, and aerial water drops!"
         </p>
 
-        <div class="hero-feature-pills">
-          <span>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fbbf24" stroke-width="2">
-              <rect x="3" y="8" width="12" height="7" rx="1"/><path d="M15 10h4l2 5h-6z"/>
-            </svg>
-            Trench Engineering
-          </span>
-          <span>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#22d3ee" stroke-width="2">
-              <path d="M4 18L10 12L14 15L20 7"/>
-            </svg>
-            Evac Corridor Routing
-          </span>
-          <span>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#34d399" stroke-width="2">
-              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-            </svg>
-            3 Seasonal Sectors
-          </span>
-        </div>
-
-        <button id="btn-enter-command" class="btn-primary hero-cta">
-          <span>ENTER TACTICAL MAP</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M5 12h14M13 5l7 7-7 7"/>
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    
-
-    <!-- =================================================================== -->
-    <!-- MODAL: EXIT CONFIRMATION (YES / NO)                                 -->
-    <!-- =================================================================== -->
-    <section id="exit-confirm-modal" class="modal-backdrop hidden">
-      <div class="modal-card glass-panel exit-card">
-        <span class="modal-header-tag">SYSTEM OVERRIDE // TERMINATE SESSION</span>
-        <h2>EXIT COMMAND TERMINAL?</h2>
-        <p class="subtitle">Current mission progress will be aborted. Do you want to exit to the main dashboard?</p>
-
-        <div class="modal-footer exit-actions">
-          <button type="button" id="btn-exit-no" class="btn-secondary">NO, STAY IN COMMAND</button>
-          <button type="button" id="btn-exit-yes" class="btn-danger">YES, EXIT GAME</button>
+        <!-- Quick One-Click Launch Buttons -->
+        <div class="w-full grid grid-cols-2 gap-2 mt-4">
+          <button id="btnQuickDemo" type="button" class="tactical-btn py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span>⚡</span>
+            <span>Quick Demo</span>
+          </button>
+          <button id="btnQuickGuest" type="button" class="tactical-btn py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span>🪖</span>
+            <span>Guest Pass</span>
+          </button>
         </div>
       </div>
-    </section>
+
+      <!-- Right Column: Authorization Form -->
+      <div class="lg:col-span-7 flex flex-col justify-between">
+        <div class="mb-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono-tech font-bold uppercase tracking-widest text-orange-400">G0085 • TACTICAL PORTAL</span>
+            <button id="btnLoginSoundSettings" type="button" class="tactical-btn px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold flex items-center gap-1.5">
+              <span class="icon-gear w-3.5 h-3.5 inline-block"></span>
+              <span>Audio</span>
+            </button>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mt-1">
+            FIREBREAK <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-400 to-red-500">COMMANDER</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-1">Authenticate to sync your Command Rank, Scoreboard records & Medals.</p>
+        </div>
+
+        <!-- Mode Switch Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/95 border border-slate-800 mb-4 text-xs font-bold">
+          <button id="tabSignIn" type="button" class="py-2 rounded-lg bg-orange-500 text-slate-950 font-extrabold transition">Commander Sign In</button>
+          <button id="tabRegister" type="button" class="py-2 rounded-lg text-slate-300 hover:text-white transition">New Commission</button>
+        </div>
+
+        <div id="authFeedbackBox" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium border"></div>
+
+        <form id="authForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold mb-1">Commander Callsign</label>
+              <input id="inputCallsign" type="text" maxlength="22" placeholder="e.g., BlazeHawk-07" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm text-white placeholder-slate-500 font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold mb-1">Tactical Division</label>
+              <select id="inputDivision" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm text-white font-semibold">
+                <option value="Alpine Ridge">🏔️ Alpine Ridge</option>
+                <option value="Redwood Basin">🌲 Redwood Basin</option>
+                <option value="Canyon Watch">🔥 Canyon Watch</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="registerExtraFields" class="hidden">
+            <label class="block text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold mb-1">Service Badge ID (Optional)</label>
+            <input id="inputBadgeId" type="text" maxlength="28" placeholder="USFS-2026-ALPHA" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm text-white placeholder-slate-500 font-medium" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold mb-1">Security Passcode</label>
+            <input id="inputPasscode" type="password" maxlength="24" placeholder="Enter 4+ character passcode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm text-white placeholder-slate-500 font-medium" />
+          </div>
+
+          <button id="btnAuthSubmit" type="submit" class="tactical-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 mt-2">
+            <span id="btnAuthSubmitLabel">AUTHORIZE & ENTER COMMAND</span>
+            <span>→</span>
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono-tech text-slate-400">
+          <span id="cloudSyncStatus">CLOUD UPLINK: CONNECTING...</span>
+          <button id="btnLoginScoreboard" type="button" class="text-amber-400 hover:text-amber-300 font-bold underline">View Top Scoreboard</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  
-<!-- =================================================================== -->
-    <!-- SCREEN 2: INTERACTIVE LEVEL MAP & SEASONAL LOGIN HUB                -->
-    <!-- =================================================================== -->
-    <section id="mission-hub-screen" class="full-screen-overlay hidden">
-      <div class="hub-container glass-panel">
-        <div class="hub-topbar">
-          <div>
-            <span class="modal-header-tag">SATELLITE RECON // MISSION &amp; SECTOR DISPATCH</span>
-            <h2>SELECT OPERATION ZONE &amp; SEASON</h2>
-          </div>
-          <div class="hub-top-actions">
-            <button type="button" id="btn-hub-briefing" class="btn-secondary">
-              ? TACTICAL BRIEFING
-            </button>
-            <button type="button" id="btn-hub-exit" class="btn-danger-outline">
-              ✕ EXIT
-            </button>
-          </div>
+  <!-- ==================== 2. MAIN MENU & NAVIGATION HUB ==================== -->
+  <div id="mainMenuOverlay" class="hidden fixed inset-0 z-30 w-screen h-screen m-0 p-3 sm:p-5 flex flex-col justify-between bg-gradient-to-b from-slate-950/60 via-slate-950/45 to-slate-950/75 backdrop-blur-[2px] overflow-y-auto">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-6xl mx-auto tactical-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-md">
+          <span class="icon-helmet w-5 h-5"></span>
         </div>
-
-        <div class="hub-grid">
-          <!-- LEFT: INTERACTIVE TOPOGRAPHICAL LEVEL MAP -->
-          <div class="map-selector-box">
-            <div class="map-box-label">
-              <span>OPERATION SECTOR MAP (CLICK NODE TO SELECT LEVEL)</span>
-              <span class="mono cyan-text" id="selected-level-badge">SELECTED: LVL 01</span>
-            </div>
-
-            <div class="tactical-map-board">
-              <!-- Procedural SVG Contour & Route Map -->
-              <svg class="map-svg-bg" viewBox="0 0 500 280" preserveAspectRatio="none">
-                <defs>
-                  <pattern id="smallGrid" width="25" height="25" patternUnits="userSpaceOnUse">
-                    <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/>
-                  </pattern>
-                </defs>
-                <rect width="500" height="280" fill="url(#smallGrid)" />
-                <!-- Topographical Valley Rings -->
-                <ellipse cx="145" cy="155" rx="115" ry="78" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.5"/>
-                <ellipse cx="145" cy="155" rx="75" ry="48" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5"/>
-                <ellipse cx="365" cy="115" rx="110" ry="82" fill="none" stroke="rgba(249,115,22,0.18)" stroke-width="1.5"/>
-                <ellipse cx="365" cy="115" rx="68" ry="46" fill="none" stroke="rgba(249,115,22,0.25)" stroke-width="1.5"/>
-                <!-- Tactical Flight Path connecting Level 1 -> Level 2 -->
-                <path d="M 145 155 Q 255 95 365 115" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="6 5"/>
-              </svg>
-
-              <!-- LEVEL 1 MAP PIN -->
-              <button type="button" class="map-node active" id="node-lvl-1" data-level="1" style="left: 29%; top: 55%;">
-                <span class="node-pulse"></span>
-                <div class="node-pin">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/>
-                  </svg>
-                </div>
-                <div class="node-card">
-                  <strong>LVL 01: VALLEY CONTAINMENT</strong>
-                  <small>⏱ 05:00 • Steady Wind • 2 Cabins</small>
-                </div>
-              </button>
-
-              <!-- LEVEL 2 MAP PIN -->
-              <button type="button" class="map-node" id="node-lvl-2" data-level="2" style="left: 73%; top: 41%;">
-                <span class="node-pulse hazard-pulse"></span>
-                <div class="node-pin hazard-pin">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-                  </svg>
-                </div>
-                <div class="node-card">
-                  <strong>LVL 02: LIGHTNING RIDGE</strong>
-                  <small>⏱ 04:00 • Dry Lightning • 3 Cabins</small>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- RIGHT: COMMANDER LOGIN & SEASONAL DIVISION SELECTOR -->
-          <form id="login-form" class="dispatch-form">
-            <div class="form-group">
-              <label for="commander-name">COMMANDER CALLSIGN</label>
-              <input
-                type="text"
-                id="commander-name"
-                placeholder="e.g. VANGUARD-01"
-                maxlength="18"
-                required
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="form-group">
-              <label>SELECT SEASON &amp; SECTOR DIVISION</label>
-              <div class="season-cards">
-                <label class="season-card active" data-sector="Alpine Ridge">
-                  <input type="radio" name="sector" value="Alpine Ridge" checked />
-                  <div class="season-icon winter-icon">❄️</div>
-                  <div class="season-info">
-                    <strong>Alpine Ridge</strong>
-                    <small>Winter Snow &amp; Pine Peaks</small>
-                  </div>
-                </label>
-
-                <label class="season-card" data-sector="Redwood Basin">
-                  <input type="radio" name="sector" value="Redwood Basin" />
-                  <div class="season-icon spring-icon">🌲</div>
-                  <div class="season-info">
-                    <strong>Redwood Basin</strong>
-                    <small>Spring Meadow &amp; Wildlife</small>
-                  </div>
-                </label>
-
-                <label class="season-card" data-sector="Canyon Watch">
-                  <input type="radio" name="sector" value="Canyon Watch" />
-                  <div class="season-icon summer-icon">🏜️</div>
-                  <div class="season-info">
-                    <strong>Canyon Watch</strong>
-                    <small>Summer Desert &amp; Red Mesas</small>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <button type="submit" class="btn-primary launch-btn">
-              DEPLOY TO COMMAND CENTER →
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SCREEN 3: ACTIVE GAMEPLAY HUD & CANVAS                              -->
-    <!-- =================================================================== -->
-    <header id="tactical-hud" class="glass-panel">
-      <div class="hud-group hud-identity">
-        <div class="status-dot pulse-amber"></div>
         <div>
-          <span class="hud-label">G0085 // TACTICAL GIS</span>
-          <div class="hud-value-row">
-            <strong id="hud-callsign">UNASSIGNED</strong>
-            <span class="badge-sector" id="hud-sector">❄️ ALPINE RIDGE</span>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm sm:text-base tracking-tight text-white">FIREBREAK COMMANDER</span>
+            <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">G0085</span>
           </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">USFS Wildfire Containment & Civilian Extraction Command</p>
         </div>
       </div>
 
-      <div class="hud-metrics">
-        <div class="metric-card">
-          <span class="hud-label">OPERATION</span>
-          <strong id="hud-level" class="hud-val">LVL 01</strong>
-        </div>
-        <div class="metric-card">
-          <span class="hud-label">TIMER</span>
-          <strong id="hud-timer" class="hud-val mono">05:00</strong>
-        </div>
-        <div class="metric-card">
-          <span class="hud-label">ACTION PTS</span>
-          <strong id="hud-budget" class="hud-val cyan-text mono">280 AP</strong>
-        </div>
-        <div class="metric-card">
-          <span class="hud-label">EVACUATED</span>
-          <strong id="hud-civilians" class="hud-val emerald-text mono">0/2</strong>
-        </div>
-        <div class="metric-card">
-          <span class="hud-label">FOREST INTACT</span>
-          <strong id="hud-containment" class="hud-val amber-text mono">100%</strong>
-        </div>
-        <div class="metric-card wind-card">
-          <span class="hud-label">WIND VECTOR</span>
-          <div class="wind-readout">
-            <svg id="wind-arrow" viewBox="0 0 24 24" width="18" height="18">
-              <path d="M12 2L19 21L12 17L5 21L12 2Z" fill="#38bdf8" />
-            </svg>
-            <strong id="hud-wind-text" class="hud-val mono">E 16KT</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="hud-controls">
-        <button id="btn-pause" class="icon-btn" title="Pause / Resume">❚❚</button>
-        <button id="btn-restart" class="icon-btn" title="Restart Level">↻</button>
-        <button id="btn-help" class="icon-btn accent-cyan" title="Tactical Briefing">?</button>
-        <button id="btn-back-login" class="nav-pill-btn" title="Return to Mission Map & Login">
-          ← BACK
+      <!-- Quick Navigation Actions -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navMenuScores" class="tactical-btn px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <span class="icon-trophy w-4 h-4"></span>
+          <span>Scoreboard</span>
         </button>
-        <button id="btn-exit-game" class="nav-pill-btn danger-pill" title="Exit Session">
-          ✕ EXIT
+        <button id="navMenuManual" class="tactical-btn px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <span class="icon-book w-4 h-4"></span>
+          <span class="hidden sm:inline">Field Manual</span>
         </button>
-      </div>
+        <button id="navMenuSettings" class="tactical-btn px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <span class="icon-gear w-4 h-4"></span>
+          <span class="hidden sm:inline">Sound & Settings</span>
+        </button>
+        <button id="btnLogoutCommander" class="tactical-btn px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5">
+          <span class="icon-exit w-4 h-4"></span>
+          <span>Logout</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- MAIN TACTICAL VIEWPORT -->
-    <main id="viewport-container">
-      <canvas id="game-canvas"></canvas>
+    <!-- Center Main Command Hub -->
+    <main class="w-full max-w-5xl mx-auto my-auto py-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
 
-      <!-- LEVEL 1 TACTICAL HINT BANNER -->
-      <div id="tactical-hint-bar" class="glass-panel hidden">
-        <span class="hint-tag">ADVISORY</span>
-        <p id="tactical-hint-text">Select Bulldozer [1] and drag a vertical firebreak line west of the cabins to block the Eastward wildfire.</p>
+      <!-- Left Card: Active Commander Profile & Cartoon Boy Avatar -->
+      <div class="lg:col-span-5 tactical-panel rounded-3xl p-5 sm:p-6 border border-slate-700/80 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="w-full flex items-center justify-between mb-2">
+          <span id="profileRankBadge" class="text-[10px] font-mono-tech font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">INCIDENT TRAINEE</span>
+          <span id="profileDivisionBadge" class="text-[10px] font-mono-tech font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Alpine Ridge</span>
+        </div>
+
+        <div id="menuHeroAvatar" class="w-40 h-44 commander-float flex items-center justify-center my-1"></div>
+
+        <h2 id="profileCallsign" class="text-xl font-black text-white tracking-tight mt-1">Commander</h2>
+        <p id="profileBadgeSub" class="text-[11px] font-mono-tech text-slate-400">ID: USFS-01 • ACTIVE DUTY</p>
+
+        <!-- Commander Career Metrics Grid -->
+        <div class="w-full grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-800/90 font-mono-tech">
+          <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">BEST SCORE</div>
+            <div id="statBestTotal" class="text-sm font-extrabold text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">RESCUED</div>
+            <div id="statTotalSaved" class="text-sm font-extrabold text-sky-400 mt-0.5">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400">MEDALS</div>
+            <div id="statTotalStars" class="text-sm font-extrabold text-emerald-400 mt-0.5">0/9 ⭐</div>
+          </div>
+        </div>
       </div>
 
-      <!-- COMPETING HAZARD ALERT (LEVEL 2) -->
-      <div id="hazard-alert" class="hazard-banner hidden">
-        <span class="hazard-icon">⚡</span>
-        <span id="hazard-alert-text">DRY LIGHTNING STRIKE DETECTED — SECONDARY IGNITION!</span>
-      </div>
+      <!-- Right Card: Mission Deployment & Tactical Navigation -->
+      <div class="lg:col-span-7 tactical-panel rounded-3xl p-6 sm:p-8 border border-slate-700/80 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-56 h-56 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <!-- BOTTOM FLOATING COMMAND TOOLBAR -->
-      <div id="command-toolbar" class="glass-panel">
-        <button id="tool-firebreak" class="tool-btn active" data-tool="firebreak">
-          <span class="tool-key">1</span>
-          <div class="tool-icon-box firebreak-box">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fbbf24" stroke-width="2">
-              <rect x="3" y="8" width="11" height="7" rx="1.5" fill="#92400e"/>
-              <path d="M14 10h3l2 5h-5z" fill="#d97706"/>
-              <path d="M19 9c2 0 2 7 0 7" stroke="#fde68a" stroke-width="2.2"/>
-              <rect x="2" y="15" width="14" height="3" rx="1.5" fill="#451a03"/>
-            </svg>
-          </div>
-          <div class="tool-meta">
-            <strong>BULLDOZER FIREBREAK</strong>
-            <small>10 AP / tile • Clears fuel &amp; stops fire</small>
-          </div>
-        </button>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 font-mono-tech text-xs font-bold tracking-wider uppercase mb-3">
+          <span>🔥 LIVE WILDFIRE DISPATCH</span>
+        </div>
 
-        <button id="tool-evac" class="tool-btn" data-tool="evac">
-          <span class="tool-key">2</span>
-          <div class="tool-icon-box evac-box">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#67e8f9" stroke-width="2">
-              <path d="M4 18L10 12L14 15L20 7" stroke-dasharray="3 2"/>
-              <circle cx="4" cy="18" r="2.2" fill="#facc15" stroke="none"/>
-              <circle cx="20" cy="7" r="2.5" fill="#10b981" stroke="none"/>
-            </svg>
-          </div>
-          <div class="tool-meta">
-            <strong>EVACUATION CORRIDOR</strong>
-            <small>8 AP / tile • Link Cabins → Helipad</small>
-          </div>
-        </button>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          CONTAIN THE <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-400 to-red-500">FIRESTORM</span>
+        </h1>
+        <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Bulldoze protective firebreaks, connect threatened settlements to highway extraction zones, and coordinate aerial water drops before shifting gale winds overwhelm the valley.
+        </p>
 
-        <div class="toolbar-legend">
-          <span>
-            <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 2L2 7h2v7h8V7h2L8 2z" fill="#facc15"/></svg>
-            Cabin
-          </span>
-          <span>
-            <svg viewBox="0 0 16 16" width="13" height="13"><rect x="2" y="2" width="12" height="12" rx="2" fill="#10b981"/><text x="8" y="11.5" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">H</text></svg>
-            Helipad
-          </span>
-          <span>
-            <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 1C6 4 4 6 4 9a4 4 0 008 0c0-3-2-5-4-8z" fill="#f97316"/></svg>
-            Wildfire
-          </span>
+        <!-- Primary & Secondary Navigation Buttons -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btnMenuPlay" class="tactical-btn sm:col-span-2 py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-base tracking-wide shadow-xl shadow-orange-500/25 flex items-center justify-center gap-2.5">
+            <span class="icon-flame w-5 h-5"></span>
+            <span>DEPLOY TO ACTIVE OPERATION</span>
+            <span>→</span>
+          </button>
+
+          <button id="btnMenuLevels" class="tactical-btn py-3.5 px-4 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-700 flex items-center justify-center gap-2">
+            <span class="icon-map w-4 h-4 text-orange-400"></span>
+            <span>Operations Map (3)</span>
+          </button>
+
+          <button id="btnMenuScoreboard" class="tactical-btn py-3.5 px-4 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-amber-300 font-bold text-sm border border-slate-700 flex items-center justify-center gap-2">
+            <span class="icon-trophy w-4 h-4 text-amber-400"></span>
+            <span>Scoreboard</span>
+          </button>
+
+          <button id="btnMenuAchievements" class="tactical-btn py-3.5 px-4 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-emerald-300 font-bold text-sm border border-slate-700 flex items-center justify-center gap-2">
+            <span class="icon-medal w-4 h-4 text-emerald-400"></span>
+            <span>Commendations</span>
+          </button>
+
+          <button id="btnMenuSettings" class="tactical-btn py-3.5 px-4 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-sky-300 font-bold text-sm border border-slate-700 flex items-center justify-center gap-2">
+            <span class="icon-gear w-4 h-4 text-sky-400"></span>
+            <span>Sound & Settings</span>
+          </button>
         </div>
       </div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: TACTICAL BRIEFING                                            -->
-    <!-- =================================================================== -->
-    <section id="briefing-modal" class="modal-backdrop hidden">
-      <div class="modal-card glass-panel briefing-card">
-        <div class="modal-top-row">
-          <span class="modal-header-tag">FIELD MANUAL // OPERATIONS BRIEFING</span>
-          <button id="btn-close-briefing" class="icon-btn">✕</button>
-        </div>
-        <h2>TACTICAL OPERATIONS BRIEFING</h2>
-        <p class="briefing-lead">
-          Containment requires cutting off fuel ahead of the wind-driven fire front while establishing secure extraction corridors for trapped civilians.
-        </p>
+    <!-- Bottom Keyboard & Controls Strip -->
+    <footer class="w-full max-w-6xl mx-auto tactical-panel rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-slate-400">
+      <span>HOTKEYS: [1] Firebreak • [2] Evac Route • [3] Backfire • [4] Air Drop • [SPACE] Tactical Pause</span>
+      <span class="text-orange-400 font-bold">USFS COMMAND EDITION v2.5</span>
+    </footer>
+  </div>
 
-        <div class="briefing-grid">
-          <div class="briefing-item">
-            <div class="briefing-icon swatch-firebreak"></div>
-            <div>
-              <h4>1. Bulldozer Firebreaks (10 AP)</h4>
-              <p>Click and drag across forest tiles to clear brush down to bare earth. Completed trenches halt standard wildfire spread.</p>
-            </div>
+  <!-- ==================== 3. IN-GAME HUD & NAVIGATION BARS ==================== -->
+  <div id="hudLayer" class="hidden pointer-events-none fixed inset-0 z-10 w-screen h-screen m-0 flex flex-col justify-between p-2 sm:p-3">
+
+    <!-- Top Navigation & Telemetry Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+
+      <!-- Left: Back Navigation + Mission Containment & Budget -->
+      <div class="pointer-events-auto tactical-panel rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 flex items-center gap-2.5 sm:gap-3.5">
+        <button id="btnHudBackMenu" title="Back to Command Hub" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 text-xs font-bold">
+          <span class="icon-back w-4 h-4"></span>
+          <span class="hidden xl:inline">Menu</span>
+        </button>
+
+        <div class="h-7 w-px bg-slate-800"></div>
+
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hudLevelBadge" class="text-[10px] font-mono-tech font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">OP 01</span>
+            <h2 id="hudLevelName" class="text-xs sm:text-sm font-extrabold text-slate-100 truncate max-w-[120px] sm:max-w-[175px]">Timber Ridge</h2>
           </div>
-
-          <div class="briefing-item">
-            <div class="briefing-icon swatch-evac"></div>
-            <div>
-              <h4>2. Evacuation Routes (8 AP)</h4>
-              <p>Click and drag to lay cyan extraction markers connecting <strong>Civilian Cabins</strong> to the green <strong>Helipad</strong>. Civilians dispatch automatically once linked.</p>
+          <div class="mt-1 flex items-center gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Contained</span>
+            <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/70">
+              <div id="hudContainBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
             </div>
-          </div>
-
-          <div class="briefing-item">
-            <div class="briefing-icon swatch-wind"></div>
-            <div>
-              <h4>3. Seasonal Sectors &amp; Hazards</h4>
-              <p>Each sector has a unique season and wildlife landmarks. In <strong>Level 02</strong>, dry lightning sparks spot fires behind your lines!</p>
-            </div>
-          </div>
-
-          <div class="briefing-item">
-            <div class="briefing-icon swatch-goal"></div>
-            <div>
-              <h4>4. Instant Containment Victory</h4>
-              <p>Evacuate all civilians and seal off the fire front with firebreaks (or hold until the timer ends) with at least <strong>45% forest intact</strong>.</p>
-            </div>
+            <span id="hudContainText" class="font-mono-tech text-xs font-bold text-emerald-400">0%</span>
           </div>
         </div>
 
-        <div class="modal-footer">
-          <button id="btn-acknowledge-briefing" class="btn-primary">ACKNOWLEDGE &amp; CONTINUE</button>
+        <div class="h-7 w-px bg-slate-800 hidden sm:block"></div>
+
+        <!-- Supply Budget -->
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Budget</span>
+          <div class="flex items-baseline gap-1">
+            <span id="hudBudget" class="font-mono-tech text-sm sm:text-base font-extrabold text-amber-400">$420</span>
+            <span id="hudIncome" class="font-mono-tech text-[10px] text-emerald-400">+$14/s</span>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: WIN / LOSE ENDGAME REPORT                                    -->
-    <!-- =================================================================== -->
-    <section id="endgame-modal" class="modal-backdrop hidden">
-      <div class="modal-card glass-panel endgame-card">
-        <span id="endgame-tag" class="modal-header-tag">MISSION REPORT</span>
-        <h2 id="endgame-title">CONTAINMENT ACHIEVED</h2>
-        <p id="endgame-reason" class="subtitle">All sector civilians extracted and fire perimeter stabilized.</p>
-
-        <div class="stats-summary">
-          <div class="stat-box">
-            <span>FOREST INTACT</span>
-            <strong id="stat-forest">78%</strong>
+      <!-- Center: Civilians, Wind Vector, Timer & Live Score -->
+      <div class="pointer-events-auto tactical-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2 flex items-center gap-3 sm:gap-4">
+        <!-- Civilians Evacuated -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-sky-400">
+            <span class="icon-evac w-4 h-4"></span>
           </div>
-          <div class="stat-box">
-            <span>CIVILIANS SAVED</span>
-            <strong id="stat-civilians">2 / 2</strong>
-          </div>
-          <div class="stat-box">
-            <span>COMMAND SCORE</span>
-            <strong id="stat-score">1,450</strong>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Evacuated</div>
+            <div class="font-mono-tech text-xs sm:text-sm font-extrabold">
+              <span id="hudEvacSaved" class="text-sky-400">0</span><span class="text-slate-500">/</span><span id="hudEvacTotal" class="text-slate-200">24</span>
+              <span id="hudLostBadge" class="hidden ml-1 text-[10px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">0 Lost</span>
+            </div>
           </div>
         </div>
 
-        <div class="modal-footer endgame-actions">
-          <button id="btn-endgame-back" class="btn-secondary">← LEVEL MAP</button>
-          <button id="btn-endgame-restart" class="btn-secondary">↻ RESTART</button>
-          <button id="btn-next-level" class="btn-primary">DEPLOY TO LEVEL 02 →</button>
+        <div class="h-7 w-px bg-slate-800"></div>
+
+        <!-- Wind Compass -->
+        <div class="flex items-center gap-2">
+          <div class="relative w-8 h-8 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center">
+            <svg id="hudWindArrow" class="w-4 h-4 text-orange-400 transition-transform duration-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2L19 21L12 17L5 21L12 2Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Wind</div>
+            <div id="hudWindText" class="font-mono-tech text-xs sm:text-sm font-extrabold text-orange-300">E 12 kt</div>
+          </div>
+        </div>
+
+        <div class="h-7 w-px bg-slate-800 hidden md:block"></div>
+
+        <!-- Timer & Live Score -->
+        <div class="hidden md:flex items-center gap-4">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Time</div>
+            <div id="hudTimer" class="font-mono-tech text-sm font-extrabold text-slate-200">00:00</div>
+          </div>
+          <button id="btnHudScoreboard" title="Open Live Scoreboard" class="text-left group">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-amber-300 font-bold flex items-center gap-1">
+              <span>Score</span>
+              <span class="icon-trophy w-3 h-3 text-amber-400"></span>
+            </div>
+            <div id="hudScore" class="font-mono-tech text-sm font-extrabold text-amber-300">0</div>
+          </button>
         </div>
       </div>
-    </section>
 
-  <script src="script.js"></script>
+      <!-- Right: Speed, Pause, Scoreboard, Manual, Sound Settings & Restart -->
+      <div class="pointer-events-auto tactical-panel rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button id="btnPauseSim" title="Tactical Pause / Resume (Space)" class="tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold flex items-center gap-1">
+          <span id="pauseIcon">⏸</span>
+          <span class="hidden sm:inline" id="pauseLabel">PLAN</span>
+        </button>
+        <button id="btnSpeed1x" title="1x Simulation Speed" class="tactical-btn px-2.5 py-2 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/50 font-mono-tech text-xs font-extrabold">1x</button>
+        <button id="btnSpeed2x" title="2x Fast Forward" class="tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono-tech text-xs font-extrabold">2x</button>
+
+        <div class="h-6 w-px bg-slate-800 mx-0.5"></div>
+
+        <button id="btnTopScoreboard" title="Leaderboard / Scoreboard" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-amber-300 border border-slate-700">
+          <span class="icon-trophy w-4 h-4 block"></span>
+        </button>
+        <button id="btnTopGuide" title="Field Manual" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-sky-300 border border-slate-700">
+          <span class="icon-book w-4 h-4 block"></span>
+        </button>
+        <button id="btnTopSoundSettings" title="Sound & Game Settings" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          <span class="icon-gear w-4 h-4 block"></span>
+        </button>
+        <button id="btnRestartLevel" title="Restart Operation" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-rose-950/70 hover:text-rose-300 text-slate-300 border border-slate-700">
+          <span class="icon-restart w-4 h-4 block"></span>
+        </button>
+        <button id="btnOpenPauseMenu" title="Command Menu (Esc)" class="tactical-btn p-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          <span class="icon-menu w-4 h-4 block"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Middle Row: Animated Cartoon Boy Commander Radio Dispatch Callout -->
+    <div id="dispatchBanner" class="pointer-events-auto mx-auto mt-1.5 max-w-2xl w-full animate-slide-down">
+      <div class="tactical-panel rounded-2xl px-3.5 py-2.5 border-l-4 border-l-orange-500 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Live Reactive Cartoon Boy Commander Portrait -->
+          <div id="hudCommanderAvatar" class="w-12 h-12 rounded-xl bg-slate-900 border border-orange-500/40 overflow-hidden shrink-0 flex items-center justify-center"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="dispatchTag" class="text-[10px] font-mono-tech font-extrabold uppercase tracking-wider text-orange-400">COMMANDER LEO • RADIO</span>
+              <span id="dispatchStep" class="text-[10px] font-mono-tech text-slate-400"></span>
+            </div>
+            <p id="dispatchText" class="text-xs sm:text-sm text-slate-100 font-medium leading-snug mt-0.5">
+              Carve a firebreak line ahead of the wildfire to protect Pinecrest Village.
+            </p>
+          </div>
+        </div>
+        <button id="btnDismissDispatch" class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 border border-slate-700">
+          Hide
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Tactical Command Dock with Custom Vector Game Icons -->
+    <div class="w-full flex flex-col items-center gap-1.5 mt-auto">
+      <div id="tileInspector" class="pointer-events-none px-3.5 py-1 rounded-full bg-slate-950/90 border border-slate-800 text-[11px] font-mono-tech text-slate-300 shadow-lg">
+        Click or drag on map terrain to deploy Firebreaks, Evac Routes, Backfires & Air Drops
+      </div>
+
+      <div class="pointer-events-auto tactical-panel rounded-2xl p-2 grid grid-cols-4 gap-2 w-full max-w-5xl shadow-2xl">
+        <!-- Tool 1: Firebreak Bulldozer -->
+        <button id="toolBtn0" data-tool="0" class="tactical-btn tool-active relative flex flex-col sm:flex-row items-center gap-2.5 p-2 sm:p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 hover:border-slate-500 text-left">
+          <span class="absolute top-1.5 right-2 font-mono-tech text-[10px] font-bold text-slate-400">[1]</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/45 flex items-center justify-center text-amber-400 shrink-0">
+            <span class="icon-bulldozer w-6 h-6"></span>
+          </div>
+          <div class="min-w-0 flex-1 text-center sm:text-left">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-100 truncate">Firebreak</div>
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-0.5">
+              <span class="font-mono-tech text-xs font-extrabold text-amber-400">$25</span>
+              <span class="hidden md:inline text-[10px] text-slate-400 truncate">Bulldoze fuel line</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Tool 2: Evacuation Route -->
+        <button id="toolBtn1" data-tool="1" class="tactical-btn relative flex flex-col sm:flex-row items-center gap-2.5 p-2 sm:p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 hover:border-slate-500 text-left">
+          <span class="absolute top-1.5 right-2 font-mono-tech text-[10px] font-bold text-slate-400">[2]</span>
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/45 flex items-center justify-center text-sky-400 shrink-0">
+            <span class="icon-evac w-6 h-6"></span>
+          </div>
+          <div class="min-w-0 flex-1 text-center sm:text-left">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-100 truncate">Evac Route</div>
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-0.5">
+              <span class="font-mono-tech text-xs font-extrabold text-sky-400">$30</span>
+              <span class="hidden md:inline text-[10px] text-slate-400 truncate">Link town to exit</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Tool 3: Controlled Backfire -->
+        <button id="toolBtn2" data-tool="2" class="tactical-btn relative flex flex-col sm:flex-row items-center gap-2.5 p-2 sm:p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 hover:border-slate-500 text-left">
+          <span class="absolute top-1.5 right-2 font-mono-tech text-[10px] font-bold text-slate-400">[3]</span>
+          <div class="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/45 flex items-center justify-center text-orange-400 shrink-0">
+            <span class="icon-flame w-6 h-6"></span>
+          </div>
+          <div class="min-w-0 flex-1 text-center sm:text-left">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-100 truncate">Backfire</div>
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-0.5">
+              <span class="font-mono-tech text-xs font-extrabold text-orange-400">$45</span>
+              <span class="hidden md:inline text-[10px] text-slate-400 truncate">Burn fuel early</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Tool 4: Aerial Water Drop -->
+        <button id="toolBtn3" data-tool="3" class="tactical-btn relative flex flex-col sm:flex-row items-center gap-2.5 p-2 sm:p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 hover:border-slate-500 text-left overflow-hidden">
+          <div id="waterCooldownOverlay" class="hidden absolute inset-0 bg-slate-950/80 flex items-center justify-center z-10 font-mono-tech text-xs font-extrabold text-cyan-300">
+            8.0s
+          </div>
+          <span class="absolute top-1.5 right-2 font-mono-tech text-[10px] font-bold text-slate-400">[4]</span>
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/45 flex items-center justify-center text-cyan-400 shrink-0">
+            <span class="icon-plane w-6 h-6"></span>
+          </div>
+          <div class="min-w-0 flex-1 text-center sm:text-left">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-100 truncate">Air Drop</div>
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-0.5">
+              <span class="font-mono-tech text-xs font-extrabold text-cyan-400">$90</span>
+              <span class="hidden md:inline text-[10px] text-slate-400 truncate">3x3 water drench</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. LIVE SCOREBOARD / LEADERBOARD MODAL ==================== -->
+  <div id="scoreboardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-2xl w-full tactical-panel rounded-3xl p-5 sm:p-7 border border-slate-700 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <span class="icon-trophy w-5 h-5"></span>
+          </div>
+          <div>
+            <span class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-400 font-bold">USFS Global Command Registry</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Commander Scoreboard</h2>
+          </div>
+        </div>
+        <button data-close-modal="scoreboardModal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <!-- Table Header -->
+      <div class="grid grid-cols-12 gap-2 px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-800 text-[10px] font-mono-tech font-bold uppercase text-slate-400 mb-2">
+        <div class="col-span-2">Rank</div>
+        <div class="col-span-5">Commander & Division</div>
+        <div class="col-span-2 text-center">Rescued</div>
+        <div class="col-span-3 text-right">Total Score</div>
+      </div>
+
+      <!-- Ranked Entries List -->
+      <div id="scoreboardList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span class="font-mono-tech">Complete operations with zero casualties for bonus points!</span>
+        <button data-close-modal="scoreboardModal" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. SOUND & GAME SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-md w-full tactical-panel rounded-3xl p-6 border border-slate-700">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
+            <span class="icon-gear w-5 h-5"></span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-tech uppercase tracking-wider text-sky-400 font-bold">Audio & Tactical Controls</span>
+            <h2 class="text-xl font-black text-white">Sound & Settings</h2>
+          </div>
+        </div>
+        <button data-close-modal="settingsModal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- Master Audio Mute/Unmute -->
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-white">Master Audio System</div>
+            <div class="text-[11px] text-slate-400">Enable or mute all tactical audio</div>
+          </div>
+          <button id="toggleMasterAudioBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold">SOUND ON</button>
+        </div>
+
+        <!-- SFX Volume -->
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <span class="text-slate-300 font-semibold">SFX Volume (Bulldozer, Convoy, Air Drop)</span>
+            <span id="sfxVolLabel" class="font-mono-tech text-orange-400 font-extrabold">80%</span>
+          </div>
+          <input id="sfxVolSlider" type="range" min="0" max="100" value="80" class="w-full" />
+        </div>
+
+        <!-- Ambient Fire & Music Volume -->
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <span class="text-slate-300 font-semibold">Wildfire Ambience & Tactical Pulse</span>
+            <span id="musicVolLabel" class="font-mono-tech text-orange-400 font-extrabold">55%</span>
+          </div>
+          <input id="musicVolSlider" type="range" min="0" max="100" value="55" class="w-full" />
+        </div>
+
+        <!-- Test Sound Button -->
+        <div class="flex justify-end">
+          <button id="btnTestSound" type="button" class="tactical-btn px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5">
+            <span>🔊</span>
+            <span>Test Radio & Siren Sound</span>
+          </button>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <span class="text-slate-300 font-semibold">Tactical Grid Overlay</span>
+          <button id="toggleGridBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold">ENABLED</button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">Camera Shake Effects</span>
+          <button id="toggleShakeBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold">ENABLED</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex justify-between items-center">
+          <button id="btnResetSave" class="text-xs text-rose-400 hover:text-rose-300 font-semibold underline">Reset Career Progress</button>
+          <button data-close-modal="settingsModal" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-xs">Save & Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. OPERATIONS / LEVEL SELECT MODAL ==================== -->
+  <div id="levelSelectModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="max-w-2xl w-full tactical-panel rounded-3xl p-6 border border-slate-700">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-orange-400 font-bold">Sector Deployment</span>
+          <h2 class="text-2xl font-black text-white">Select Wildfire Operation</h2>
+        </div>
+        <button data-close-modal="levelSelectModal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="levelCardsContainer" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. FIELD MANUAL / HOW TO PLAY MODAL ==================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="max-w-2xl w-full tactical-panel rounded-3xl p-6 border border-slate-700 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-orange-400 font-bold">Standard Operating Procedures</span>
+          <h2 class="text-2xl font-black text-white">Commander Field Manual</h2>
+        </div>
+        <button data-close-modal="guideModal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-300">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <h3 class="font-bold text-white mb-1">🎯 Mission Victory Conditions</h3>
+          <p class="text-xs leading-relaxed text-slate-300">
+            1. <strong class="text-emerald-400">Extinguish & Contain 100% of Flames:</strong> Build firebreaks and drop aerial water until zero active fires remain.<br/>
+            2. <strong class="text-sky-400">Evacuate Civilians:</strong> Connect every threatened settlement to a green Highway Extraction Zone (<span class="text-emerald-400 font-bold">EXIT</span>) using Evacuation Routes so rescue vans can evacuate all residents.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-bold text-amber-400 mb-1 flex items-center gap-1.5">
+              <span class="icon-bulldozer w-4 h-4"></span>
+              <span>[1] Firebreak Bulldozer ($25)</span>
+            </div>
+            <p class="text-xs text-slate-300">Clears trees and brush to bare earth. Blocks normal fire spread. In winds ≥16 kt, build 2 tiles wide to stop jumping embers.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-bold text-sky-400 mb-1 flex items-center gap-1.5">
+              <span class="icon-evac w-4 h-4"></span>
+              <span>[2] Evacuation Route ($30)</span>
+            </div>
+            <p class="text-xs text-slate-300">Constructs a reinforced road. Link any town to a green EXIT zone to automatically launch rescue convoys.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-bold text-orange-400 mb-1 flex items-center gap-1.5">
+              <span class="icon-flame w-4 h-4"></span>
+              <span>[3] Controlled Backfire ($45)</span>
+            </div>
+            <p class="text-xs text-slate-300">Starts a controlled low-intensity burn behind your firebreak to consume fuel safely ahead of the main firestorm.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-bold text-cyan-400 mb-1 flex items-center gap-1.5">
+              <span class="icon-plane w-4 h-4"></span>
+              <span>[4] Aerial Water Drop ($90)</span>
+            </div>
+            <p class="text-xs text-slate-300">Calls an air tanker to extinguish flames in a 3×3 zone and saturate the soil with fire-retardant moisture.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. COMMENDATIONS / ACHIEVEMENTS MODAL ==================== -->
+  <div id="achievementsModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="max-w-xl w-full tactical-panel rounded-3xl p-6 border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-emerald-400 font-bold">Service Record</span>
+          <h2 class="text-2xl font-black text-white">Commander Commendations</h2>
+        </div>
+        <button data-close-modal="achievementsModal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="achievementsList" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. IN-GAME PAUSE MENU ==================== -->
+  <div id="pauseMenuModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="max-w-sm w-full tactical-panel rounded-3xl p-6 border border-slate-700 text-center">
+      <span class="text-[11px] font-mono-tech uppercase tracking-wider text-orange-400 font-bold">Simulation Suspended</span>
+      <h2 class="text-2xl font-black text-white mt-1 mb-5">Command Paused</h2>
+      <div class="space-y-2.5">
+        <button id="btnResumeGame" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-sm">Resume Operation</button>
+        <button id="btnPauseRestart" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-700">Restart Mission</button>
+        <button id="btnPauseScoreboard" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm border border-slate-700">Scoreboard</button>
+        <button id="btnPauseSettings" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-700">Sound & Settings</button>
+        <button id="btnPauseQuit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-rose-950/60 text-rose-300 font-bold text-sm border border-slate-800">Back to Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. END-OF-MISSION DEBRIEFING MODAL ==================== -->
+  <div id="debriefModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-lg w-full tactical-panel rounded-3xl p-6 sm:p-7 border border-slate-700 text-center">
+      <div id="debriefStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-mono-tech font-bold uppercase tracking-wider mb-2">
+        OPERATION COMPLETE
+      </div>
+      <h2 id="debriefTitle" class="text-2xl sm:text-3xl font-black text-white">Wildfire Contained!</h2>
+      <p id="debriefSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">All active fire fronts extinguished and evacuation corridors held.</p>
+
+      <div id="debriefStars" class="flex items-center justify-center gap-2 my-4 text-3xl">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+
+      <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 space-y-2.5 text-left font-mono-tech text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Civilians Evacuated:</span>
+          <span id="debriefCivilians" class="text-sky-400 font-bold">24 / 24 (+1200)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Forest Preserved:</span>
+          <span id="debriefForest" class="text-emerald-400 font-bold">78% (+780)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Remaining Budget Bonus:</span>
+          <span id="debriefBudget" class="text-amber-400 font-bold">$240 (+240)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Containment Time:</span>
+          <span id="debriefTime" class="text-slate-200 font-bold">01:32</span>
+        </div>
+        <div class="pt-2.5 border-t border-slate-800 flex justify-between text-sm">
+          <span class="text-white font-bold">TOTAL COMMAND SCORE:</span>
+          <span id="debriefTotalScore" class="text-orange-400 font-extrabold">2,220</span>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-3 gap-2">
+        <button id="btnDebriefRetry" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs border border-slate-700">
+          Replay
+        </button>
+        <button id="btnDebriefScoreboard" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700">
+          Scoreboard
+        </button>
+        <button id="btnDebriefNext" class="py-3 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-extrabold text-xs">
+          Next Op →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Game Module -->
+  <script type="module" src="script.js"></script>
 </body>
 </html>
