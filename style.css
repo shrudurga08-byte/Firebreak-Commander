@@ -4,7 +4,8 @@
   -webkit-user-select: none;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100vw;
@@ -42,13 +43,22 @@ input[type="range"] {
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: linear-gradient(135deg, #fb923c, #f97316);
   cursor: pointer;
-  border: 2px solid #fff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  cursor: pointer;
+  border: 2px solid #ffffff;
   box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
 }
 
@@ -70,7 +80,6 @@ input[type="range"]::-webkit-slider-thumb {
 .tactical-panel {
   background: rgba(11, 17, 26, 0.90);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
@@ -89,12 +98,19 @@ input[type="range"]::-webkit-slider-thumb {
 
 .tool-active {
   border-color: #f97316 !important;
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.28) 0%, rgba(234, 88, 12, 0.14) 100%) !important;
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    180deg,
+    rgba(249, 115, 22, 0.28) 0%,
+    rgba(234, 88, 12, 0.14) 100%
+  ) !important;
+  box-shadow:
+    0 0 20px rgba(249, 115, 22, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 @keyframes heroFloat {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -107,7 +123,9 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes eyeBlink {
-  0%, 92%, 100% {
+  0%,
+  92%,
+  100% {
     transform: scaleY(1);
   }
   95% {
@@ -121,7 +139,8 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes radioPulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.35;
     transform: scale(0.95);
   }
