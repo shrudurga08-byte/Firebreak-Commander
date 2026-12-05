@@ -2127,4 +2127,8 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       b1.className = "tactical-btn px-2.5 py-2 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/50 font-mono-tech text-xs font-extrabold";
       b2.className = "tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono-tech text-xs font-extrabold";
     } else {
-      b2.className = "tactical-btn px-2.5
+      b1.className = "tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono-tech text-xs font-extrabold";
+      b2.className = "tactical-btn px-2.5 py-2 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/50 font-mono-tech text-xs font-extrabold";
+    }
+  }
+})
