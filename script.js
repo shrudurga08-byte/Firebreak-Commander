@@ -27,7 +27,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-full h-full"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>`
   };
 
-  // Inject custom vector icons into all matching span classes
   function populateVectorIcons() {
     Object.entries(SVG_ICONS).forEach(([key, svg]) => {
       document.querySelectorAll(`.icon-${key}`).forEach(el => {
@@ -36,7 +35,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     });
   }
 
-  // Expressive Custom Cartoon Boy Firebreak Commander SVG Generator
   function getCartoonBoyCommanderSVG(mood = "happy", compact = false) {
     const mouthPath =
       mood === "alert"
@@ -50,7 +48,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       : "";
 
     if (compact) {
-      // Close-up portrait for In-Game HUD Radio Dispatch
       return `
         <svg viewBox="20 10 80 80" class="w-full h-full">
           <defs>
@@ -60,23 +57,17 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
             </linearGradient>
           </defs>
           <rect x="20" y="10" width="80" height="80" fill="url(#hudBgGrad)"/>
-          <!-- Radio Antenna -->
           <line x1="86" y1="24" x2="86" y2="56" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
           <circle cx="86" cy="22" r="3" fill="#f97316" class="radio-wave"/>
-          <!-- Jacket Collar -->
           <path d="M34 88 C36 74 84 74 86 88 Z" fill="#ea580c"/>
           <path d="M46 76 L60 88 L74 76" fill="#fef08a"/>
-          <!-- Neck & Face -->
           <rect x="53" y="67" width="14" height="12" rx="5" fill="#fed7aa"/>
           <path d="M40 48 C40 34 80 34 80 48 C80 65 71 73 60 73 C49 73 40 65 40 48 Z" fill="#ffedd5"/>
-          <!-- Ears & Headset -->
           <circle cx="39" cy="54" r="5" fill="#fed7aa"/>
           <circle cx="81" cy="54" r="5" fill="#fed7aa"/>
           <rect x="35" y="48" width="6" height="12" rx="3" fill="#334155"/>
           <path d="M38 58 Q45 66 53 66" stroke="#475569" stroke-width="2" fill="none"/>
-          <!-- Hair Tufts -->
           <path d="M41 44 C42 35 52 33 60 35 C68 33 78 35 79 44 C73 39 65 41 60 39 C54 41 46 39 41 44 Z" fill="#451a03"/>
-          <!-- Eyes & Brows -->
           <g class="commander-eyes">
             <circle cx="51" cy="54" r="3.4" fill="#1e293b"/>
             <circle cx="52" cy="53" r="1.2" fill="#ffffff"/>
@@ -85,87 +76,58 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
           </g>
           <path d="${browLeft}" stroke="#451a03" stroke-width="2.2" stroke-linecap="round" fill="none"/>
           <path d="${browRight}" stroke="#451a03" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-          <!-- Cheeks & Mouth -->
           <circle cx="46" cy="60" r="3" fill="#fda4af" opacity="0.55"/>
           <circle cx="74" cy="60" r="3" fill="#fda4af" opacity="0.55"/>
           ${mouthPath}
           ${sweatDrop}
-          <!-- USFS Yellow Fire Helmet -->
           <path d="M36 39 C37 22 83 22 84 39 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
           <path d="M31 39 Q60 44 89 39" stroke="#eab308" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-          <!-- Helmet Crest & Shield -->
           <path d="M56 22 L64 22 L62 35 L58 35 Z" fill="#fef08a"/>
           <rect x="54" y="28" width="12" height="9" rx="2" fill="#ea580c" stroke="#ffffff" stroke-width="1"/>
         </svg>
       `;
     }
 
-    // Full Upper-Body Cartoon Boy Firebreak Commander Art
     return `
       <svg viewBox="0 0 120 135" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]">
-        <!-- Ground Glow -->
         <ellipse cx="60" cy="126" rx="36" ry="6" fill="rgba(249,115,22,0.28)"/>
-
-        <!-- Walkie-Talkie & Signal Waves (Right Hand) -->
         <rect x="86" y="74" width="12" height="20" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
         <line x1="92" y1="62" x2="92" y2="74" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
         <circle cx="92" cy="60" r="3.5" fill="#fb923c" class="radio-wave"/>
         <path d="M98 56 Q103 60 98 64" stroke="#fb923c" stroke-width="1.8" fill="none" stroke-linecap="round" class="radio-wave"/>
-
-        <!-- Rolled Tactical Map (Left Arm) -->
         <g transform="rotate(-18 26 92)">
           <rect x="14" y="84" width="24" height="9" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
           <line x1="21" y1="84" x2="21" y2="93" stroke="#ef4444" stroke-width="2"/>
         </g>
-
-        <!-- Flame-Retardant USFS Jacket & Reflective Stripes -->
         <path d="M32 122 C33 88 87 88 88 122 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
-        <!-- High-Vis Yellow Reflective Chest Stripes -->
         <rect x="37" y="102" width="46" height="5" rx="1.5" fill="#fde047"/>
         <rect x="35" y="111" width="50" height="4" rx="1.5" fill="#fde047"/>
-        <!-- Jacket Zipper & Collar -->
         <line x1="60" y1="84" x2="60" y2="122" stroke="#7c2d12" stroke-width="2"/>
         <path d="M46 82 L60 94 L74 82" fill="#facc15"/>
-        <!-- USFS Commander Chest Badge -->
         <polygon points="46,92 51,90 56,92 55,98 51,100 47,98" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
-
-        <!-- Hands -->
         <circle cx="28" cy="95" r="6" fill="#fed7aa"/>
         <circle cx="91" cy="91" r="6" fill="#fed7aa"/>
-
-        <!-- Neck & Expressive Head -->
         <rect x="53" y="72" width="14" height="13" rx="5" fill="#fed7aa"/>
         <path d="M39 50 C39 34 81 34 81 50 C81 68 72 77 60 77 C48 77 39 68 39 50 Z" fill="#ffedd5"/>
-
-        <!-- Ears & Tactical Radio Headset -->
         <circle cx="38" cy="56" r="5.5" fill="#fed7aa"/>
         <circle cx="82" cy="56" r="5.5" fill="#fed7aa"/>
         <rect x="33" y="49" width="7" height="14" rx="3.5" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
         <path d="M36 62 Q45 70 54 70" stroke="#334155" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-
-        <!-- Stylized Brown Hair -->
         <path d="M40 45 C42 35 52 33 60 35 C68 33 78 35 80 45 C74 39 66 41 60 39 C54 41 46 39 40 45 Z" fill="#451a03"/>
-
-        <!-- Blinking Cartoon Eyes -->
         <g class="commander-eyes">
           <circle cx="51" cy="55" r="3.6" fill="#0f172a"/>
           <circle cx="52.2" cy="53.8" r="1.3" fill="#ffffff"/>
           <circle cx="69" cy="55" r="3.6" fill="#0f172a"/>
           <circle cx="70.2" cy="53.8" r="1.3" fill="#ffffff"/>
         </g>
-
-        <!-- Eyebrows, Rosy Cheeks & Smile -->
         <path d="${browLeft}" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" fill="none"/>
         <path d="${browRight}" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" fill="none"/>
         <circle cx="45" cy="62" r="3.2" fill="#fda4af" opacity="0.55"/>
         <circle cx="75" cy="62" r="3.2" fill="#fda4af" opacity="0.55"/>
         ${mouthPath}
         ${sweatDrop}
-
-        <!-- Yellow USFS Wildfire Helmet & Visor -->
         <path d="M35 39 C36 19 84 19 85 39 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>
         <path d="M29 39 Q60 45 91 39" stroke="#eab308" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <!-- Goggles Resting on Helmet -->
         <rect x="42" y="29" width="15" height="8" rx="3" fill="#38bdf8" fill-opacity="0.75" stroke="#1e293b" stroke-width="1.6"/>
         <rect x="63" y="29" width="15" height="8" rx="3" fill="#38bdf8" fill-opacity="0.75" stroke="#1e293b" stroke-width="1.6"/>
         <line x1="57" y1="33" x2="63" y2="33" stroke="#1e293b" stroke-width="2"/>
@@ -184,16 +146,16 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
 
   /**
    * =========================================================================
-   * 2. FIREBASE FIRESTORE CLOUD SYNC & SCOREBOARD REGISTRY
+   * 2. CLOUD SYNC & SCOREBOARD REGISTRY (WITH LOCAL FALLBACK FOR STANDALONE)
    * =========================================================================
    */
-  const appId = typeof __app_id !== "undefined" ? __app_id : "firebreak-commander-g0085";
+  const appId = typeof window.__app_id !== "undefined" ? window.__app_id : "firebreak-commander-g0085";
+  const LOCAL_STORAGE_KEY = "g0085_firebreak_commanders_v1";
   let db = null;
   let auth = null;
   let firebaseUser = null;
   let cloudReady = false;
 
-  // In-memory commander cache + AI rival commanders for Scoreboard
   const sessionCommanders = new Map();
   const RIVAL_COMMANDERS = [
     { callsign: "Chief-Sierra", division: "Alpine Ridge", totalSaved: 148, bestTotalScore: 7840, starsTotal: 9, isAI: true },
@@ -211,36 +173,60 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     isGuest: true
   };
 
+  function hydrateLocalRegistry() {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      Object.entries(parsed).forEach(([k, v]) => sessionCommanders.set(k, v));
+    } catch (_) {
+      // Ignore storage access restrictions
+    }
+  }
+
+  function persistLocalRegistry() {
+    try {
+      const obj = {};
+      sessionCommanders.forEach((v, k) => {
+        obj[k] = v;
+      });
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(obj));
+    } catch (_) {
+      // Ignore storage access restrictions
+    }
+  }
+
   async function initFirebaseServices() {
+    hydrateLocalRegistry();
     const statusEl = document.getElementById("cloudSyncStatus");
     try {
-      if (typeof __firebase_config !== "undefined" && __firebase_config) {
-        const firebaseConfig = JSON.parse(__firebase_config);
+      if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
+        const firebaseConfig = JSON.parse(window.__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+        if (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
         firebaseUser = auth.currentUser;
         cloudReady = !!firebaseUser;
         if (statusEl) {
-          statusEl.textContent = cloudReady ? "CLOUD UPLINK: ONLINE" : "TERMINAL MODE: ACTIVE";
-          statusEl.className = cloudReady ? "text-emerald-400 font-bold" : "text-amber-400 font-bold";
+          statusEl.textContent = cloudReady ? "CLOUD UPLINK: ONLINE" : "LOCAL REGISTRY: ACTIVE";
+          statusEl.className = cloudReady ? "text-emerald-400 font-bold" : "text-sky-400 font-bold";
         }
       } else {
         if (statusEl) {
-          statusEl.textContent = "TERMINAL MODE: ACTIVE";
+          statusEl.textContent = "LOCAL REGISTRY: ACTIVE";
           statusEl.className = "text-sky-400 font-bold";
         }
       }
     } catch (err) {
       console.warn("Firebase fallback:", err);
       if (statusEl) {
-        statusEl.textContent = "TERMINAL MODE: ACTIVE";
+        statusEl.textContent = "LOCAL REGISTRY: ACTIVE";
         statusEl.className = "text-sky-400 font-bold";
       }
     }
@@ -308,6 +294,7 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       updatedAt: Date.now()
     };
     sessionCommanders.set(key, payload);
+    persistLocalRegistry();
 
     if (!cloudReady || !db || !firebaseUser || currentCommander.isGuest) return;
     try {
@@ -325,7 +312,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     listEl.innerHTML = `<div class="text-center py-6 text-xs font-mono-tech text-slate-400">Syncing USFS Command Registry...</div>`;
     document.getElementById("scoreboardModal").classList.remove("hidden");
 
-    // Merge Rival Commanders + Session Commanders + Cloud Firestore Commanders
     const entriesMap = new Map();
     RIVAL_COMMANDERS.forEach(r => entriesMap.set(sanitizeCallsignKey(r.callsign), r));
 
@@ -362,7 +348,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       });
     });
 
-    // Always include active current commander
     const activeKey = sanitizeCallsignKey(currentCommander.callsign);
     const activeTotalScore = saveData.bestScores.reduce((a, b) => a + b, 0);
     const activeStars = saveData.stars.reduce((a, b) => a + b, 0);
@@ -2656,12 +2641,12 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     requestAnimationFrame(gameLoop);
   }
 
-  window.onload = () => {
+  window.addEventListener("DOMContentLoaded", () => {
     populateVectorIcons();
     renderCommanderAvatars("happy");
     initFirebaseServices();
     updateCommanderProfileUI();
     initScenario(1, true);
     requestAnimationFrame(gameLoop);
-  };
+  });
 })();
