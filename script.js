@@ -146,11 +146,10 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
 
   /**
    * =========================================================================
-   * 2. CLOUD SYNC & SCOREBOARD REGISTRY (WITH LOCAL FALLBACK FOR STANDALONE)
+   * 2. FIREBASE FIRESTORE CLOUD SYNC & SCOREBOARD REGISTRY
    * =========================================================================
    */
-  const appId = typeof window.__app_id !== "undefined" ? window.__app_id : "firebreak-commander-g0085";
-  const LOCAL_STORAGE_KEY = "g0085_firebreak_commanders_v1";
+  const appId = typeof __app_id !== "undefined" ? __app_id : "firebreak-commander-g0085";
   let db = null;
   let auth = null;
   let firebaseUser = null;
@@ -173,60 +172,36 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
     isGuest: true
   };
 
-  function hydrateLocalRegistry() {
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      Object.entries(parsed).forEach(([k, v]) => sessionCommanders.set(k, v));
-    } catch (_) {
-      // Ignore storage access restrictions
-    }
-  }
-
-  function persistLocalRegistry() {
-    try {
-      const obj = {};
-      sessionCommanders.forEach((v, k) => {
-        obj[k] = v;
-      });
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(obj));
-    } catch (_) {
-      // Ignore storage access restrictions
-    }
-  }
-
   async function initFirebaseServices() {
-    hydrateLocalRegistry();
     const statusEl = document.getElementById("cloudSyncStatus");
     try {
-      if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
-        const firebaseConfig = JSON.parse(window.__firebase_config);
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token) {
-          await signInWithCustomToken(auth, window.__initial_auth_token);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
         firebaseUser = auth.currentUser;
         cloudReady = !!firebaseUser;
         if (statusEl) {
-          statusEl.textContent = cloudReady ? "CLOUD UPLINK: ONLINE" : "LOCAL REGISTRY: ACTIVE";
-          statusEl.className = cloudReady ? "text-emerald-400 font-bold" : "text-sky-400 font-bold";
+          statusEl.textContent = cloudReady ? "CLOUD UPLINK: ONLINE" : "TERMINAL MODE: ACTIVE";
+          statusEl.className = cloudReady ? "text-emerald-400 font-bold" : "text-amber-400 font-bold";
         }
       } else {
         if (statusEl) {
-          statusEl.textContent = "LOCAL REGISTRY: ACTIVE";
+          statusEl.textContent = "TERMINAL MODE: ACTIVE";
           statusEl.className = "text-sky-400 font-bold";
         }
       }
     } catch (err) {
       console.warn("Firebase fallback:", err);
       if (statusEl) {
-        statusEl.textContent = "LOCAL REGISTRY: ACTIVE";
+        statusEl.textContent = "TERMINAL MODE: ACTIVE";
         statusEl.className = "text-sky-400 font-bold";
       }
     }
@@ -294,7 +269,6 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       updatedAt: Date.now()
     };
     sessionCommanders.set(key, payload);
-    persistLocalRegistry();
 
     if (!cloudReady || !db || !firebaseUser || currentCommander.isGuest) return;
     try {
@@ -2153,500 +2127,4 @@ import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://
       b1.className = "tactical-btn px-2.5 py-2 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/50 font-mono-tech text-xs font-extrabold";
       b2.className = "tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono-tech text-xs font-extrabold";
     } else {
-      b2.className = "tactical-btn px-2.5 py-2 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/50 font-mono-tech text-xs font-extrabold";
-      b1.className = "tactical-btn px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono-tech text-xs font-extrabold";
-    }
-  }
-
-  function returnToMainMenu() {
-    sound.playUI();
-    document.getElementById("pauseMenuModal").classList.add("hidden");
-    document.getElementById("debriefModal").classList.add("hidden");
-    showHUD(false);
-    state.mode = "MENU";
-    updateCommanderProfileUI();
-    initScenario(1, true);
-    document.getElementById("mainMenuOverlay").classList.remove("hidden");
-  }
-
-  /**
-   * =========================================================================
-   * 8. INPUT HANDLERS & NAVIGATION BINDINGS
-   * =========================================================================
-   */
-  function screenToTile(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const c = Math.floor((x - state.offsetX) / state.tileSize);
-    const r = Math.floor((y - state.offsetY) / state.tileSize);
-    if (c < 0 || c >= state.cols || r < 0 || r >= state.rows) return null;
-    return { c, r };
-  }
-
-  function updateInspector(tileCoord) {
-    const inspector = document.getElementById("tileInspector");
-    if (!tileCoord) {
-      inspector.textContent = "Click or drag on map terrain to deploy Firebreaks, Evac Routes, Backfires & Air Drops";
-      return;
-    }
-    const t = state.grid[tileCoord.r][tileCoord.c];
-    const names = {
-      [TERRAIN.WATER]: "Alpine Water (Fireproof)",
-      [TERRAIN.ROCK]: "Granite Ridge (Fireproof)",
-      [TERRAIN.GRASS]: "Dry Brush (Fast Spread)",
-      [TERRAIN.FOREST]: "Pine Canopy (High Fuel)",
-      [TERRAIN.FIREBREAK]: "Cleared Firebreak Trench",
-      [TERRAIN.ROAD]: t.connectedToExit ? "Active Evacuation Corridor" : "Unlinked Dirt Road",
-      [TERRAIN.TOWN]: "Civilian Settlement",
-      [TERRAIN.EXIT]: "Highway Safe Extraction Zone",
-      [TERRAIN.SCORCHED]: "Scorched Earth (Burned Out)"
-    };
-    const status = t.fire > 0
-      ? ` • 🔥 BURNING (${Math.round(t.fire * 100)}%)`
-      : t.wetness > 0
-        ? ` • 💧 RETARDANT (${t.wetness.toFixed(1)}s)`
-        : "";
-    inspector.textContent = `[${tileCoord.c},${tileCoord.r}] ${names[t.terrain]}${status}`;
-  }
-
-  canvas.addEventListener("pointerdown", e => {
-    if (state.mode !== "PLAYING" && state.mode !== "PAUSED") return;
-    sound.init();
-    const tile = screenToTile(e.clientX, e.clientY);
-    state.hoverTile = tile;
-    updateInspector(tile);
-    if (tile) {
-      state.isDragging = true;
-      state.lastDragKey = `${tile.c},${tile.r}`;
-      applyToolAt(tile.c, tile.r, false);
-    }
-  });
-
-  canvas.addEventListener("pointermove", e => {
-    const tile = screenToTile(e.clientX, e.clientY);
-    state.hoverTile = tile;
-    updateInspector(tile);
-    if (state.isDragging && tile) {
-      const key = `${tile.c},${tile.r}`;
-      if (key !== state.lastDragKey) {
-        state.lastDragKey = key;
-        applyToolAt(tile.c, tile.r, true);
-      }
-    }
-  });
-
-  window.addEventListener("pointerup", () => {
-    state.isDragging = false;
-    state.lastDragKey = "";
-  });
-
-  window.addEventListener("keydown", e => {
-    if (e.code === "Space") {
-      if (state.mode === "PLAYING" || state.mode === "PAUSED") {
-        e.preventDefault();
-        togglePause();
-      }
-    } else if (e.key === "1") selectTool(0);
-    else if (e.key === "2") selectTool(1);
-    else if (e.key === "3") selectTool(2);
-    else if (e.key === "4") selectTool(3);
-    else if (e.code === "Escape") {
-      if (state.mode === "PLAYING" || state.mode === "PAUSED") {
-        state.mode = "PAUSED";
-        document.getElementById("pauseMenuModal").classList.remove("hidden");
-      }
-    }
-  });
-
-  // Main Menu & Navigation Buttons
-  document.getElementById("btnMenuPlay").addEventListener("click", () => {
-    sound.init();
-    sound.playUI();
-    document.getElementById("mainMenuOverlay").classList.add("hidden");
-    initScenario(saveData.unlockedLevel, false);
-  });
-
-  document.getElementById("btnMenuLevels").addEventListener("click", () => {
-    sound.init();
-    sound.playUI();
-    openLevelSelect();
-  });
-
-  document.getElementById("btnMenuScoreboard").addEventListener("click", openScoreboardModal);
-  document.getElementById("navMenuScores").addEventListener("click", openScoreboardModal);
-  document.getElementById("btnLoginScoreboard").addEventListener("click", openScoreboardModal);
-  document.getElementById("btnTopScoreboard").addEventListener("click", openScoreboardModal);
-  document.getElementById("btnHudScoreboard").addEventListener("click", openScoreboardModal);
-  document.getElementById("btnPauseScoreboard").addEventListener("click", openScoreboardModal);
-  document.getElementById("btnDebriefScoreboard").addEventListener("click", openScoreboardModal);
-
-  document.getElementById("btnMenuAchievements").addEventListener("click", () => {
-    sound.init();
-    sound.playUI();
-    openAchievements();
-  });
-
-  const openGuide = () => {
-    sound.init();
-    sound.playUI();
-    document.getElementById("guideModal").classList.remove("hidden");
-  };
-  document.getElementById("navMenuManual").addEventListener("click", openGuide);
-  document.getElementById("btnTopGuide").addEventListener("click", openGuide);
-
-  const openSettings = () => {
-    sound.init();
-    sound.playUI();
-    document.getElementById("settingsModal").classList.remove("hidden");
-  };
-  document.getElementById("btnMenuSettings").addEventListener("click", openSettings);
-  document.getElementById("navMenuSettings").addEventListener("click", openSettings);
-  document.getElementById("btnTopSoundSettings").addEventListener("click", openSettings);
-  document.getElementById("btnLoginSoundSettings").addEventListener("click", openSettings);
-  document.getElementById("btnPauseSettings").addEventListener("click", openSettings);
-
-  document.querySelectorAll("[data-close-modal]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      sound.playUI();
-      const target = btn.getAttribute("data-close-modal");
-      document.getElementById(target).classList.add("hidden");
-    });
-  });
-
-  for (let i = 0; i < 4; i++) {
-    document.getElementById(`toolBtn${i}`).addEventListener("click", () => selectTool(i));
-  }
-
-  document.getElementById("btnHudBackMenu").addEventListener("click", returnToMainMenu);
-  document.getElementById("btnPauseQuit").addEventListener("click", returnToMainMenu);
-
-  document.getElementById("btnPauseSim").addEventListener("click", togglePause);
-  document.getElementById("btnSpeed1x").addEventListener("click", () => {
-    state.simSpeed = 1;
-    updateSpeedButtons();
-    sound.playUI();
-  });
-  document.getElementById("btnSpeed2x").addEventListener("click", () => {
-    state.simSpeed = 2;
-    updateSpeedButtons();
-    sound.playUI();
-  });
-
-  document.getElementById("btnRestartLevel").addEventListener("click", () => {
-    sound.playUI();
-    initScenario(state.levelIndex, false);
-  });
-
-  document.getElementById("btnOpenPauseMenu").addEventListener("click", () => {
-    sound.playUI();
-    state.mode = "PAUSED";
-    document.getElementById("pauseMenuModal").classList.remove("hidden");
-  });
-
-  document.getElementById("btnResumeGame").addEventListener("click", () => {
-    sound.playUI();
-    document.getElementById("pauseMenuModal").classList.add("hidden");
-    state.mode = "PLAYING";
-  });
-
-  document.getElementById("btnPauseRestart").addEventListener("click", () => {
-    sound.playUI();
-    document.getElementById("pauseMenuModal").classList.add("hidden");
-    initScenario(state.levelIndex, false);
-  });
-
-  document.getElementById("btnDismissDispatch").addEventListener("click", () => {
-    sound.playUI();
-    document.getElementById("dispatchBanner").classList.add("hidden");
-  });
-
-  document.getElementById("btnDebriefRetry").addEventListener("click", () => {
-    sound.playUI();
-    document.getElementById("debriefModal").classList.add("hidden");
-    initScenario(state.levelIndex, false);
-  });
-
-  // Sound & Settings Controls
-  const masterAudioBtn = document.getElementById("toggleMasterAudioBtn");
-  const sfxSlider = document.getElementById("sfxVolSlider");
-  const musicSlider = document.getElementById("musicVolSlider");
-  const gridBtn = document.getElementById("toggleGridBtn");
-  const shakeBtn = document.getElementById("toggleShakeBtn");
-
-  function syncSettingsToAudioAndUI() {
-    sound.masterEnabled = saveData.settings.masterAudio !== false;
-    sound.sfxVol = (saveData.settings.sfxVol ?? 80) / 100;
-    sound.musicVol = (saveData.settings.musicVol ?? 55) / 100;
-
-    sfxSlider.value = saveData.settings.sfxVol ?? 80;
-    musicSlider.value = saveData.settings.musicVol ?? 55;
-    document.getElementById("sfxVolLabel").textContent = `${sfxSlider.value}%`;
-    document.getElementById("musicVolLabel").textContent = `${musicSlider.value}%`;
-
-    masterAudioBtn.textContent = sound.masterEnabled ? "SOUND ON" : "MUTED";
-    masterAudioBtn.className = sound.masterEnabled
-      ? "px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold"
-      : "px-3.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono-tech text-xs font-extrabold";
-
-    gridBtn.textContent = saveData.settings.showGrid ? "ENABLED" : "DISABLED";
-    gridBtn.className = saveData.settings.showGrid
-      ? "px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold"
-      : "px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-mono-tech text-xs font-extrabold";
-
-    shakeBtn.textContent = saveData.settings.screenShake ? "ENABLED" : "DISABLED";
-    shakeBtn.className = saveData.settings.screenShake
-      ? "px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs font-extrabold"
-      : "px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-mono-tech text-xs font-extrabold";
-  }
-  syncSettingsToAudioAndUI();
-
-  masterAudioBtn.addEventListener("click", () => {
-    sound.init();
-    saveData.settings.masterAudio = !saveData.settings.masterAudio;
-    syncSettingsToAudioAndUI();
-    persistSave();
-    if (sound.masterEnabled) sound.playUI();
-  });
-
-  sfxSlider.addEventListener("input", e => {
-    sound.init();
-    saveData.settings.sfxVol = parseInt(e.target.value, 10);
-    syncSettingsToAudioAndUI();
-    persistSave();
-  });
-
-  musicSlider.addEventListener("input", e => {
-    sound.init();
-    saveData.settings.musicVol = parseInt(e.target.value, 10);
-    syncSettingsToAudioAndUI();
-    persistSave();
-  });
-
-  document.getElementById("btnTestSound").addEventListener("click", () => {
-    sound.init();
-    sound.playEvacSaved();
-  });
-
-  gridBtn.addEventListener("click", () => {
-    saveData.settings.showGrid = !saveData.settings.showGrid;
-    syncSettingsToAudioAndUI();
-    persistSave();
-    sound.playUI();
-  });
-
-  shakeBtn.addEventListener("click", () => {
-    saveData.settings.screenShake = !saveData.settings.screenShake;
-    syncSettingsToAudioAndUI();
-    persistSave();
-    sound.playUI();
-  });
-
-  document.getElementById("btnResetSave").addEventListener("click", () => {
-    resetProgressState();
-    persistSave();
-    sound.playAlert();
-  });
-
-  // Login Gate Handlers
-  let authMode = "SIGNIN";
-
-  function setAuthFeedback(message, isError = true) {
-    const box = document.getElementById("authFeedbackBox");
-    if (!message) {
-      box.classList.add("hidden");
-      return;
-    }
-    box.classList.remove("hidden");
-    box.textContent = message;
-    box.className = isError
-      ? "mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-rose-500/15 border-rose-500/40 text-rose-300"
-      : "mb-3 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-emerald-500/15 border-emerald-500/40 text-emerald-300";
-  }
-
-  function switchAuthTab(mode) {
-    authMode = mode;
-    setAuthFeedback(null);
-    sound.playUI();
-    const tSign = document.getElementById("tabSignIn");
-    const tReg = document.getElementById("tabRegister");
-    const extra = document.getElementById("registerExtraFields");
-    const label = document.getElementById("btnAuthSubmitLabel");
-
-    if (mode === "SIGNIN") {
-      tSign.className = "py-2 rounded-lg bg-orange-500 text-slate-950 font-extrabold transition";
-      tReg.className = "py-2 rounded-lg text-slate-300 hover:text-white transition";
-      extra.classList.add("hidden");
-      label.textContent = "AUTHORIZE & ENTER COMMAND";
-    } else {
-      tReg.className = "py-2 rounded-lg bg-orange-500 text-slate-950 font-extrabold transition";
-      tSign.className = "py-2 rounded-lg text-slate-300 hover:text-white transition";
-      extra.classList.remove("hidden");
-      label.textContent = "COMMISSION COMMANDER PROFILE";
-    }
-  }
-
-  document.getElementById("tabSignIn").addEventListener("click", () => switchAuthTab("SIGNIN"));
-  document.getElementById("tabRegister").addEventListener("click", () => switchAuthTab("REGISTER"));
-
-  function enterMainMenuAfterAuth() {
-    updateCommanderProfileUI();
-    document.getElementById("loginGateOverlay").classList.add("hidden");
-    document.getElementById("mainMenuOverlay").classList.remove("hidden");
-    sound.playEvacSaved();
-  }
-
-  document.getElementById("btnQuickDemo").addEventListener("click", () => {
-    sound.init();
-    resetProgressState();
-    currentCommander = {
-      callsign: "Leo-Vance",
-      badgeId: "USFS-DEMO-01",
-      division: document.getElementById("inputDivision").value,
-      passcode: "",
-      isGuest: true
-    };
-    updateCommanderProfileUI();
-    document.getElementById("loginGateOverlay").classList.add("hidden");
-    initScenario(0, false);
-    sound.playEvacSaved();
-  });
-
-  document.getElementById("btnQuickGuest").addEventListener("click", () => {
-    sound.init();
-    resetProgressState();
-    currentCommander = {
-      callsign: `Commander-${Math.floor(100 + Math.random() * 899)}`,
-      badgeId: "GUEST-PASS",
-      division: document.getElementById("inputDivision").value,
-      passcode: "",
-      isGuest: true
-    };
-    enterMainMenuAfterAuth();
-  });
-
-  document.getElementById("authForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    sound.init();
-
-    const callsign = document.getElementById("inputCallsign").value.trim();
-    const division = document.getElementById("inputDivision").value;
-    const passcode = document.getElementById("inputPasscode").value.trim();
-
-    if (callsign.length < 3) {
-      setAuthFeedback("Commander Callsign must be at least 3 characters.");
-      sound.playAlert();
-      return;
-    }
-    if (passcode.length < 4) {
-      setAuthFeedback("Security Passcode must be at least 4 characters.");
-      sound.playAlert();
-      return;
-    }
-
-    const key = sanitizeCallsignKey(callsign);
-    const submitBtn = document.getElementById("btnAuthSubmit");
-    submitBtn.disabled = true;
-
-    try {
-      if (authMode === "REGISTER") {
-        const badgeId = document.getElementById("inputBadgeId").value.trim() || `USFS-${Math.floor(100 + Math.random() * 899)}`;
-        const existingCloud = await loadCommanderFromCloud(key);
-        if (existingCloud || sessionCommanders.has(key)) {
-          setAuthFeedback("Callsign already commissioned. Switch to Commander Sign In.");
-          sound.playAlert();
-          submitBtn.disabled = false;
-          return;
-        }
-
-        resetProgressState();
-        currentCommander = { callsign, badgeId, division, passcode, isGuest: false };
-        await saveCommanderToCloud();
-        enterMainMenuAfterAuth();
-      } else {
-        let record = sessionCommanders.get(key) || (await loadCommanderFromCloud(key));
-        if (!record) {
-          setAuthFeedback("Callsign not found in Registry. Click 'New Commission' to register.");
-          sound.playAlert();
-          submitBtn.disabled = false;
-          return;
-        }
-        if (record.passcode !== passcode) {
-          setAuthFeedback("Invalid Security Passcode for this Commander Callsign.");
-          sound.playAlert();
-          submitBtn.disabled = false;
-          return;
-        }
-
-        resetProgressState();
-        currentCommander = {
-          callsign: record.callsign,
-          badgeId: record.badgeId || "USFS-CMD",
-          division: record.division || division,
-          passcode: record.passcode,
-          isGuest: false
-        };
-        applyLoadedProgress(record.progress);
-        enterMainMenuAfterAuth();
-      }
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-
-  document.getElementById("btnLogoutCommander").addEventListener("click", () => {
-    sound.playUI();
-    document.getElementById("mainMenuOverlay").classList.add("hidden");
-    document.getElementById("inputPasscode").value = "";
-    setAuthFeedback("Signed out. Enter credentials or launch Quick Demo.", false);
-    document.getElementById("loginGateOverlay").classList.remove("hidden");
-  });
-
-  window.addEventListener("resize", resizeCanvas);
-
-  /**
-   * =========================================================================
-   * 9. MAIN 60 FPS ANIMATION & SIMULATION LOOP
-   * =========================================================================
-   */
-  let lastFrameTime = performance.now();
-  let hudSyncAccum = 0;
-
-  function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-    lastFrameTime = now;
-
-    if (state.mode === "PLAYING" || state.mode === "MENU") {
-      updateSimulation(dt);
-      if (state.mode === "MENU" && state.activeFireCount === 0) {
-        initScenario(1, true);
-      }
-    }
-
-    updateParticles(dt);
-    render();
-
-    hudSyncAccum += dt;
-    if (hudSyncAccum >= 0.12) {
-      hudSyncAccum = 0;
-      if (state.mode === "PLAYING" || state.mode === "PAUSED") {
-        updateHUD();
-      }
-      sound.updateFireIntensity(
-        state.activeFireCount / state.totalBurnableTiles,
-        state.mode === "PLAYING"
-      );
-    }
-
-    requestAnimationFrame(gameLoop);
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    populateVectorIcons();
-    renderCommanderAvatars("happy");
-    initFirebaseServices();
-    updateCommanderProfileUI();
-    initScenario(1, true);
-    requestAnimationFrame(gameLoop);
-  });
-})();
+      b2.className = "tactical-btn px-2.5
