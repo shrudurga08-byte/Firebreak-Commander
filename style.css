@@ -4,8 +4,7 @@
   -webkit-user-select: none;
 }
 
-html,
-body {
+html, body {
   margin: 0;
   padding: 0;
   width: 100vw;
@@ -34,7 +33,6 @@ canvas {
 /* Custom tactical sliders & scrollbars */
 input[type="range"] {
   -webkit-appearance: none;
-  appearance: none;
   background: #1e293b;
   height: 7px;
   border-radius: 999px;
@@ -48,17 +46,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: linear-gradient(135deg, #fb923c, #f97316);
   cursor: pointer;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #fb923c, #f97316);
-  cursor: pointer;
-  border: 2px solid #ffffff;
+  border: 2px solid #fff;
   box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
 }
 
@@ -98,24 +86,13 @@ input[type="range"]::-moz-range-thumb {
 
 .tool-active {
   border-color: #f97316 !important;
-  background: linear-gradient(
-    180deg,
-    rgba(249, 115, 22, 0.28) 0%,
-    rgba(234, 88, 12, 0.14) 100%
-  ) !important;
-  box-shadow:
-    0 0 20px rgba(249, 115, 22, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.28) 0%, rgba(234, 88, 12, 0.14) 100%) !important;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 @keyframes heroFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
 }
 
 .commander-float {
@@ -123,14 +100,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes eyeBlink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
 }
 
 .commander-eyes {
@@ -139,15 +110,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes radioPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
+  0%, 100% { opacity: 0.35; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.15); }
 }
 
 .radio-wave {
@@ -156,14 +120,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-slide-down {
