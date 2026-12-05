@@ -33,6 +33,7 @@ canvas {
 /* Custom tactical sliders & scrollbars */
 input[type="range"] {
   -webkit-appearance: none;
+  appearance: none;
   background: #1e293b;
   height: 7px;
   border-radius: 999px;
@@ -41,6 +42,7 @@ input[type="range"] {
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
+  appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -68,6 +70,7 @@ input[type="range"]::-webkit-slider-thumb {
 .tactical-panel {
   background: rgba(11, 17, 26, 0.90);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
@@ -91,8 +94,12 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes heroFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 .commander-float {
@@ -100,8 +107,12 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes eyeBlink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
 }
 
 .commander-eyes {
@@ -110,8 +121,14 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes radioPulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.15); }
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }
 
 .radio-wave {
@@ -120,8 +137,14 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes slideDown {
-  from { opacity: 0; transform: translateY(-12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-slide-down {
